@@ -177,7 +177,7 @@ public class EditorPopupMenu {
 		if (
 				reference != null && this.gui
 					.getController().getProject().getRemapper()
-					.extendedDeobfuscate(reference.getNameableEntry())
+					.extendedDeobfuscate(reference.getNameTarget(this.gui.getController().getProject()))
 					.getType() == TokenType.DEOBFUSCATED
 		) {
 			this.toggleMappingItem.setText(I18n.translate("popup_menu.reset_obfuscated"));

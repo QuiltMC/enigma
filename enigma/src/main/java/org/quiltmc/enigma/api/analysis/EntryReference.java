@@ -1,5 +1,6 @@
 package org.quiltmc.enigma.api.analysis;
 
+import org.quiltmc.enigma.api.EnigmaProject;
 import org.quiltmc.enigma.api.translation.Translatable;
 import org.quiltmc.enigma.api.translation.TranslateResult;
 import org.quiltmc.enigma.api.translation.Translator;
@@ -79,17 +80,8 @@ public class EntryReference<E extends Entry<?>, C extends Entry<?>> implements T
 		return this.declaration;
 	}
 
-	public Entry<?> getNameableEntry() {
-		if (this.entry instanceof MethodEntry method && method.isConstructor()) {
-			// renaming a constructor really means renaming the class
-			return this.entry.getContainingClass();
-		}
-
-		return this.entry;
-	}
-
-	public String getNameableName() {
-		return this.getNameableEntry().getName();
+	public Entry<?> getNameTarget(EnigmaProject project) {
+		return project.getNameTarget(this.entry);
 	}
 
 	@Override

@@ -32,6 +32,7 @@ import java.awt.Container;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.MouseEvent;
+import java.util.Objects;
 
 public class IdentifierPanel {
 	private final Gui gui;
@@ -63,7 +64,9 @@ public class IdentifierPanel {
 	}
 
 	public boolean startRenaming() {
-		if (this.nameField == null) return false;
+		if (this.nameField == null) {
+			return false;
+		}
 
 		this.nameField.startEditing();
 
@@ -152,8 +155,7 @@ public class IdentifierPanel {
 				th.addCopiableStringRow(I18n.translate("info_panel.identifier.obfuscated"), obfEntry.getName());
 				th.addCopiableStringRow(I18n.translate("info_panel.identifier.method_descriptor"), method.getDesc().toString());
 			} else if (deobfEntry instanceof LocalVariableEntry local) {
-				EditableType type;
-
+				final EditableType type;
 				if (local.isArgument()) {
 					type = EditableType.PARAMETER;
 				} else {
@@ -175,7 +177,7 @@ public class IdentifierPanel {
 
 				th.addCopiableStringRow(I18n.translate("info_panel.identifier.type"), localDesc);
 			} else {
-				throw new IllegalStateException("unreachable");
+				throw new IllegalStateException("Unrecognized entry type: " + deobfEntry);
 			}
 
 			final EntryMapping mapping = project.getRemapper().getMapping(obfEntry);
@@ -250,9 +252,12 @@ public class IdentifierPanel {
 	}
 
 	private EntryChange<? extends Entry<?>> getRename(String newName) {
-		final Entry<?> entry = this.reference == null ? null : this.reference.getNameableEntry();
-
-		return EntryChange.modify(entry).withDeobfName(newName);
+		return EntryChange
+			.modify(Objects
+				.requireNonNull(this.reference, "Cannot rename without a reference!")
+				.getNameTarget(this.gui.getController().getProject())
+			)
+			.withDeobfName(newName);
 	}
 
 	public void retranslateUi() {
